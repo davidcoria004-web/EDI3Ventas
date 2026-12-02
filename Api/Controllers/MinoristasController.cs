@@ -181,6 +181,14 @@ public sealed class MinoristasController(IConfiguration configuracion) : Control
         if (request.Importe <= 0 || request.Importe != decimal.Round(request.Importe, 2) ||
             string.IsNullOrWhiteSpace(request.MedioPago) || request.MedioPago.Length > 30 || request.Referencia?.Length > 100)
             return BadRequest(new { error = "Importe positivo de dos decimales y medio de pago obligatorios." });
+        if (!string.Equals(request.MedioPago.Trim(), "Efectivo", StringComparison.OrdinalIgnoreCase) && 
+            string.IsNullOrWhiteSpace(request.Referencia))
+        {
+            return BadRequest(new
+            {
+                error = "Ingrese el numero de comprobante."
+            });
+        }
         await using var cn = Conexion(); await cn.OpenAsync();
         await using var tx = (SqlTransaction)await cn.BeginTransactionAsync(IsolationLevel.Serializable);
         object? existente = await Escalar(cn, tx,

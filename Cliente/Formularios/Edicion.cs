@@ -202,11 +202,16 @@ internal sealed class PagoForm : EdicionForm
         medio.Items.AddRange(["Transferencia", "Efectivo", "Tarjeta", "Otro"]);
         medio.SelectedIndex = 0;
         Agregar("Medio de pago *", medio);
-        referencia = Agregar("Referencia", Entrada("", 100));
+        referencia = Agregar("Comprobante", Entrada("", 100));
     }
     protected override bool Validar()
     {
-        if (importe.Value <= 0) throw new InvalidOperationException("El pago debe ser mayor a cero.");
+        if (importe.Value <= 0)
+            throw new InvalidOperationException("El pago debe ser mayor a cero.");
+
+        if (medio.Text != "Efectivo" && string.IsNullOrWhiteSpace(referencia.Text))
+            throw new InvalidOperationException("Ingrese el numero de comprobante.");
+
         return true;
     }
 }
