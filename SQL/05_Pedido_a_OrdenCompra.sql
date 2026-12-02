@@ -44,8 +44,11 @@ BEGIN TRY
                 SET @NumeroOC = CONCAT(N'MIG-', @PedidoID, N'-', @Sufijo);
             END;
 
-            INSERT INTO dbo.OrdenCompra(PedidoID,NumeroOC,Estado)
-            VALUES(@PedidoID,@NumeroOC,N'Registrada');
+            EXEC sys.sp_executesql
+                N'INSERT INTO dbo.OrdenCompra(PedidoID,NumeroOC,Estado)
+                  VALUES(@PedidoID,@NumeroOC,@Estado);',
+                N'@PedidoID INT, @NumeroOC NVARCHAR(30), @Estado NVARCHAR(20)',
+                @PedidoID=@PedidoID, @NumeroOC=@NumeroOC, @Estado=N'Registrada';
             FETCH NEXT FROM pedidos_sin_orden INTO @PedidoID;
         END;
         CLOSE pedidos_sin_orden;
